@@ -1,38 +1,72 @@
-import pandas as pd  # Import pandas for data manipulation
-import numpy as np  # Import numpy for numerical operations
-import matplotlib.pyplot as plt  # Import matplotlib for plotting images
+# Import pandas for data manipulation
+import pandas as pd
+# Import numpy for numerical operations
+import numpy as np
+# Import matplotlib for plotting images
+import matplotlib.pyplot as plt
 
-path = r"mnist_test.csv"  # Path to the MNIST CSV data file
-df = pd.read_csv(path, header=None)  # Read the CSV file into a pandas DataFrame without headers
+def visualize_datalist(
+    datalist, instances_per_digit=3, digits=range(10), title=None
+):
+    """
+    Visualize instances_per_digit images for each digit in datalist.
+    Args:
+        datalist (list): List of data rows, each row with label as first element and 784 pixel values.
+        instances_per_digit (int): Number of images to show per digit.
+        digits (iterable): Digits to visualize (default: 0-9).
+        title (str or None): Title for the figure (default: None).
+    """
+    # Create a dictionary to collect up to instances_per_digit for each digit
+    instances = {digit: [] for digit in digits}
+    # Iterate over all rows in the datalist
+    for row in datalist:
+        # The first element is the label (digit)
+        label = row[0]
+        # Add the image data if we need more instances for this digit
+        if label in instances and len(instances[label]) < instances_per_digit:
+            instances[label].append(row[1:])
+        # Stop if we have enough instances for all digits
+        if all(len(v) == instances_per_digit for v in instances.values()):
+            break
+    # Create the figure and axes
+    fig, axis = plt.subplots(
+        instances_per_digit, len(digits),
+        figsize=(2 * len(digits), 2 * instances_per_digit)
+    )
+    # Set the figure title if provided
+    if title:
+        fig.suptitle(title)
+    # For each digit (column)
+    for col, digit in enumerate(digits):
+        # For each instance (row)
+        for row in range(instances_per_digit):
+            # Select the correct subplot
+            ax = axis[row, col] if instances_per_digit > 1 else axis[col]
+            if row < len(instances[digit]):
+                # Convert the image data to a 28x28 array
+                image = np.array(instances[digit][row]).reshape(28, 28)
+                # Show the image in grayscale
+                ax.imshow(image, cmap='gray')
+                # Set the column title to the digit
+                if row == 0:
+                    ax.set_title(f"{digit}")
+            else:
+                # Hide the axis if no image
+                ax.axis('off')
+            # Hide axis ticks
+            ax.axis('off')
+    # Adjust layout to prevent overlap
+    plt.tight_layout()
+    # Display the plot
+    plt.show()
 
-datalist = df.values.tolist()  # Convert the DataFrame to a list of lists
-
-# Prepare a dictionary to collect up to 3 instances for each digit 1-9
-instances = {digit: [] for digit in range(1, 10)}
-
-# Search for up to 3 instances of each digit in the dataset
-for row in datalist:
-    label = row[0]
-    if label in instances and len(instances[label]) < 3:
-        instances[label].append(row[1:])
-    # Stop early if all digits have 3 instances
-    if all(len(v) == 3 for v in instances.values()):
-        break
-
-# Create a figure with 3 rows (instances) and 9 columns (digits 1-9)
-fig, axis = plt.subplots(3, 9, figsize=(18, 6))
-
-for digit in range(1, 10):
-    for j in range(3):
-        ax = axis[j, digit-1]
-        if j < len(instances[digit]):
-            image = np.array(instances[digit][j]).reshape(28, 28)
-            ax.imshow(image, cmap='gray')
-            if j == 0:
-                ax.set_title(f"{digit}")  # Set column title only for the first row
-        else:
-            ax.axis('off')  # Hide axis if no image
-        ax.axis('off')  # Hide axis ticks
-
-plt.tight_layout()
-plt.show()  # Display the plot with the images
+# Example usage:
+if __name__ == "__main__":
+    # Path to the MNIST CSV data file
+    path = r"mnist_test.csv"
+    # Read the CSV file into a pandas DataFrame
+    df = pd.read_csv(path, header=None)
+    # Convert the DataFrame to a list of lists
+    datalist = df.values.tolist()
+    # Visualize the datalist
+    visualize_datalist(datalist)
