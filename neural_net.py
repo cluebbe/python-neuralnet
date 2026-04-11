@@ -31,3 +31,30 @@ def test(input_vector, w_input_hidden, w_hidden_output):
     final_outputs = sigmoid(final_inputs)
     # Return as 1D numpy array
     return final_outputs.flatten()
+
+if __name__ == "__main__":
+    # Import the data preparation function
+    from prepare_data import load_and_prepare_data
+    # Set random seed for reproducibility
+    np.random.seed(40)
+    # Network parameters
+    input_nodes = 784
+    hidden_nodes = 200
+    output_nodes = 10
+    # Initialize weight matrices with random values between -0.5 and 0.5
+    w_input_hidden = np.random.uniform(
+        -0.5, 0.5, (hidden_nodes, input_nodes)
+    )
+    w_hidden_output = np.random.uniform(
+        -0.5, 0.5, (output_nodes, hidden_nodes)
+    )
+    # Load and prepare data
+    _, test_data, _, test_labels = load_and_prepare_data("mnist_test.csv")
+    # Test the network on the first test example
+    first_test_input = test_data[0]
+    first_test_label = int(test_labels[0])
+    output_vector = test(first_test_input, w_input_hidden, w_hidden_output)
+    print("Output vector for the first test element:")
+    print(output_vector)
+    print("Predicted label:", np.argmax(output_vector))
+    print("True label:", first_test_label)
