@@ -1,4 +1,3 @@
-
 import numpy as np  # Import numpy for numerical operations
 import pandas as pd  # Import pandas for data manipulation
 from sklearn.model_selection import train_test_split  # Import train_test_split for splitting data
@@ -25,3 +24,15 @@ def load_and_prepare_data(path):
 	training_data = np.asarray(training_data)/255 * 0.99 + 0.01  # Normalize training data to [0.01, 1.0]
 	test_data = np.asarray(test_data)/255 * 0.99 + 0.01  # Normalize test data to [0.01, 1.0]
 	return training_data, test_data, training_labels, test_labels  # Return the split and normalized data and labels
+
+if __name__ == "__main__":
+    from show_data import visualize_datalist  # Import the visualization function
+    # Load and prepare data
+    training_data, test_data, training_labels, test_labels = load_and_prepare_data("mnist_test.csv")
+    # Combine labels and data for visualization (as in the original datalist format)
+    training_datalist = [[int(label)] + list(vec) for label, vec in zip(training_labels, training_data)]
+    test_datalist = [[int(label)] + list(vec) for label, vec in zip(test_labels, test_data)]
+    print("Displaying training data samples:")
+    visualize_datalist(training_datalist, title="Training")
+    print("Displaying test data samples:")
+    visualize_datalist(test_datalist, title="Test")
